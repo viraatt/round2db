@@ -43,6 +43,15 @@ export default function Navbar() {
         <div className="flex flex-wrap items-center gap-3">
           {user ? (
             <>
+              <Link className="text-sm font-medium hover:text-campus-700" to="/browse">
+                Browse
+              </Link>
+              <Link className="text-sm font-medium hover:text-campus-700" to="/my-items">
+                My Items
+              </Link>
+              <Link className="text-sm font-medium hover:text-campus-700" to="/items/new">
+                Add Item
+              </Link>
               <Link className="text-sm font-medium hover:text-campus-700" to="/onboarding">
                 Communities
               </Link>

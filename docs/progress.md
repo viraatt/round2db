@@ -11,7 +11,9 @@ Deadline: submit by 12:00.
 - Verified six Jest/Supertest tests, client production build, Mongoose schema indexes, and live MongoDB HTTP flows including popularity aggregation.
 - Browser-tested signup/login, discovery, community creation, private invite joining, session persistence, and logout.
 - Production dependency audits are clean; 20 moderate advisories remain in the server development dependency tree.
+- Implemented Stage 2 (items and browse): `itemService`, `itemController`, `itemRoutes` (`/api/items`, `auth` + `requireMembership`), Browse, Item Detail (no request button yet), My Items, Add/Edit Item form with inline validation, and Navbar links.
+- Verified `client` Tailwind + Vite production build (`generated.css` regenerated).
 ## In progress
-- Stage 1 complete. Item/request routes and services, plus the return reconciler, remain unimplemented as requested.
+- Stage 2 complete. Request routes/services and the return reconciler remain unimplemented until Stage 3.
 ## Next
-1. Await explicit instruction before starting Stage 2.
+1. Browser-check Stage 2 flows, then proceed to Stage 3 (borrow requests and state machine) when ready.

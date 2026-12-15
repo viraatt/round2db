@@ -2,12 +2,16 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import Browse from './pages/Browse';
 import Home from './pages/Home';
+import ItemDetail from './pages/ItemDetail';
+import ItemForm from './pages/ItemForm';
 import Login from './pages/Login';
+import MyItems from './pages/MyItems';
 import Onboarding from './pages/Onboarding';
 import Register from './pages/Register';
 
-// Render the app shell and all stage-one routes.
+// Render the app shell and all active routes.
 function AppRoutes() {
   const { authError } = useAuth();
 
@@ -19,6 +23,11 @@ function AppRoutes() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+        <Route path="/browse" element={<ProtectedRoute><Browse /></ProtectedRoute>} />
+        <Route path="/my-items" element={<ProtectedRoute><MyItems /></ProtectedRoute>} />
+        <Route path="/items/new" element={<ProtectedRoute><ItemForm /></ProtectedRoute>} />
+        <Route path="/items/:id" element={<ProtectedRoute><ItemDetail /></ProtectedRoute>} />
+        <Route path="/items/:id/edit" element={<ProtectedRoute><ItemForm /></ProtectedRoute>} />
         <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
