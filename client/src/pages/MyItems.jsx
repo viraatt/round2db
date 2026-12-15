@@ -140,6 +140,21 @@ export default function MyItems() {
                     <p className="mt-1 text-xs capitalize text-slate-500">
                       {item.category} · {item.condition} condition
                     </p>
+                    {item.activeLoan && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-700">
+                        <span>
+                          Lent to <strong>{item.activeLoan.borrowerName}</strong> until {item.activeLoan.toDate}
+                        </span>
+                        {item.activeLoan.isOverdue && (
+                          <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-semibold text-red-700">
+                            Overdue by {item.activeLoan.daysOverdue} day{item.activeLoan.daysOverdue === 1 ? '' : 's'}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {item.status === 'lent' && (
+                      <p className="mt-1 text-xs text-slate-500">Editing disabled while lent.</p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <Link
@@ -148,12 +163,14 @@ export default function MyItems() {
                     >
                       View
                     </Link>
-                    <Link
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                      to={`/items/${item.id}/edit`}
-                    >
-                      Edit
-                    </Link>
+                    {item.status !== 'lent' && (
+                      <Link
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                        to={`/items/${item.id}/edit`}
+                      >
+                        Edit
+                      </Link>
+                    )}
                     <button
                       className="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
                       disabled={deletingId === item.id}

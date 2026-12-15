@@ -52,6 +52,12 @@ export default function Navbar() {
               <Link className="text-sm font-medium hover:text-campus-700" to="/items/new">
                 Add Item
               </Link>
+              <Link className="text-sm font-medium hover:text-campus-700" to="/requests/incoming">
+                Incoming
+              </Link>
+              <Link className="text-sm font-medium hover:text-campus-700" to="/requests/outgoing">
+                My Requests
+              </Link>
               <Link className="text-sm font-medium hover:text-campus-700" to="/onboarding">
                 Communities
               </Link>

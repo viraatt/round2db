@@ -8,6 +8,35 @@ const ITEM_CATEGORIES = ['books', 'tools', 'electronics', 'sports', 'stationery'
 const ITEM_CONDITIONS = ['new', 'good', 'fair'];
 const ITEM_STATUSES = ['available', 'lent', 'returning'];
 const ACTIVE_REQUEST_STATUSES = ['pending', 'approved', 'picked_up', 'returning'];
+const BOOKED_STATUSES = ['approved', 'picked_up'];
+const MS_PER_DAY = 86400000;
+
+// Return today's UTC midnight Date.
+function getTodayUtc() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+// Build an activeLoan summary from a picked_up request document.
+function formatActiveLoan(reqDoc) {
+  if (!reqDoc) {
+    return null;
+  }
+
+  const todayUtc = getTodayUtc();
+  const isOverdue = todayUtc > reqDoc.toDate;
+  const daysOverdue = isOverdue ? Math.floor((todayUtc - reqDoc.toDate) / MS_PER_DAY) : 0;
+
+  return {
+    requestId: String(reqDoc._id),
+    borrowerName: reqDoc.borrower?.name || '',
+    borrowerEmail: reqDoc.borrower?.email || '',
+    fromDate: reqDoc.fromDate.toISOString().slice(0, 10),
+    toDate: reqDoc.toDate.toISOString().slice(0, 10),
+    isOverdue,
+    daysOverdue
+  };
+}
 
 // Format an item document into a consistent API response object.
 function presentItem(item) {
@@ -112,8 +141,24 @@ async function listMyItems(user, communityId, query) {
     Item.countDocuments(filter)
   ]);
 
+  const itemIds = items.map(function getId(item) { return item._id; });
+  const activeLoans = itemIds.length > 0
+    ? await Request.find({ item: { $in: itemIds }, status: 'picked_up' })
+        .populate('borrower', 'name email')
+    : [];
+
+  const loanByItemId = new Map();
+  for (const loan of activeLoans) {
+    loanByItemId.set(String(loan.item), formatActiveLoan(loan));
+  }
+
   return {
-    items: items.map(presentItem),
+    items: items.map(function attachLoan(item) {
+      return {
+        ...presentItem(item),
+        activeLoan: loanByItemId.get(String(item._id)) || null
+      };
+    }),
     page,
     limit,
     total,
@@ -121,10 +166,41 @@ async function listMyItems(user, communityId, query) {
   };
 }
 
-// Return a single item if it exists and belongs to the active community.
-async function getItemById(communityId, itemId) {
+// Return a single item with booked date ranges and owner-only active loan info.
+async function getItemById(communityId, itemId, user) {
   const item = await findCommunityItem(communityId, itemId);
-  return presentItem(item);
+  const bookings = await Request.find({
+    item: item._id,
+    status: { $in: BOOKED_STATUSES }
+  })
+    .populate('borrower', 'name email')
+    .sort({ fromDate: 1 });
+
+  const todayUtc = getTodayUtc();
+  const bookedRanges = bookings.map(function mapRange(booking) {
+    const effectiveTo = booking.status === 'picked_up' && booking.toDate < todayUtc
+      ? todayUtc
+      : booking.toDate;
+    return {
+      fromDate: booking.fromDate.toISOString().slice(0, 10),
+      toDate: effectiveTo.toISOString().slice(0, 10)
+    };
+  });
+
+  const result = {
+    ...presentItem(item),
+    bookedRanges
+  };
+
+  const ownerId = item.owner && item.owner._id ? item.owner._id : item.owner;
+  if (user && String(ownerId) === String(user._id)) {
+    const activeLoanDoc = bookings.find(function findPickedUp(b) {
+      return b.status === 'picked_up';
+    });
+    result.activeLoan = formatActiveLoan(activeLoanDoc);
+  }
+
+  return result;
 }
 
 // Update editable fields on an item owned by the current user.
@@ -133,6 +209,11 @@ async function updateItem(user, communityId, itemId, input) {
   const ownerId = item.owner && item.owner._id ? item.owner._id : item.owner;
   if (String(ownerId) !== String(user._id)) {
     throw new AppError(403, 'Only the item owner can edit this item');
+  }
+
+  const pickedUpExists = await Request.exists({ item: item._id, status: 'picked_up' });
+  if (item.status === 'lent' || pickedUpExists) {
+    throw new AppError(409, 'Item is currently lent and cannot be edited');
   }
 
   if (input.title !== undefined) {

@@ -13,7 +13,10 @@ Deadline: submit by 12:00.
 - Production dependency audits are clean; 20 moderate advisories remain in the server development dependency tree.
 - Implemented Stage 2 (items and browse): `itemService`, `itemController`, `itemRoutes` (`/api/items`, `auth` + `requireMembership`), Browse, Item Detail (no request button yet), My Items, Add/Edit Item form with inline validation, and Navbar links.
 - Verified `client` Tailwind + Vite production build (`generated.css` regenerated).
+- Implemented Stage 3 (request flow): `requestService`, `requestController`, `requestRoutes` (`/api/requests`, `auth` + `requireMembership`), single transition map with conditional `findOneAndUpdate`, UTC date/overlap checks, Item Detail request form, Incoming Requests, My Requests, status badges, and toast notifications.
+- Documented deferred return saga / reconciler simplification in `docs/decisions.md`.
+- Updated Stage 3 for date-based availability (lent items bookable for later dates, overdue `effectiveTo` overlap), physical pickup conflict message, edit blocking while lent, owner `activeLoan` visibility with overdue badge, and `bookedRanges` display + client-side overlap validation.
 ## In progress
-- Stage 2 complete. Request routes/services and the return reconciler remain unimplemented until Stage 3.
+- Stage 3 complete (return simplified to two conditional steps as instructed).
 ## Next
-1. Browser-check Stage 2 flows, then proceed to Stage 3 (borrow requests and state machine) when ready.
+1. Browser-check Stage 3 flows (own item blocked, overlap blocked, adjacent dates allowed, full request-to-returned lifecycle), then prepare seed data and final packaging.

@@ -21,7 +21,7 @@ const mine = asyncHandler(async function listMyItems(req, res) {
 
 // Return a single item belonging to the active community.
 const getById = asyncHandler(async function getItemById(req, res) {
-  const item = await itemService.getItemById(req.communityId, req.params.id);
+  const item = await itemService.getItemById(req.communityId, req.params.id, req.user);
   res.status(200).json({ item });
 });
 

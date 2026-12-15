@@ -4,10 +4,12 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Browse from './pages/Browse';
 import Home from './pages/Home';
+import IncomingRequests from './pages/IncomingRequests';
 import ItemDetail from './pages/ItemDetail';
 import ItemForm from './pages/ItemForm';
 import Login from './pages/Login';
 import MyItems from './pages/MyItems';
+import MyRequests from './pages/MyRequests';
 import Onboarding from './pages/Onboarding';
 import Register from './pages/Register';
 
@@ -28,6 +30,8 @@ function AppRoutes() {
         <Route path="/items/new" element={<ProtectedRoute><ItemForm /></ProtectedRoute>} />
         <Route path="/items/:id" element={<ProtectedRoute><ItemDetail /></ProtectedRoute>} />
         <Route path="/items/:id/edit" element={<ProtectedRoute><ItemForm /></ProtectedRoute>} />
+        <Route path="/requests/incoming" element={<ProtectedRoute><IncomingRequests /></ProtectedRoute>} />
+        <Route path="/requests/outgoing" element={<ProtectedRoute><MyRequests /></ProtectedRoute>} />
         <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
