@@ -35,6 +35,8 @@ router.get(
   requestController.outgoing
 );
 
+router.get('/counts', requestController.counts);
+
 router.patch('/:id/approve', param('id').isMongoId().withMessage('Invalid request ID'), validateRequest, requestController.approve);
 router.patch('/:id/decline', param('id').isMongoId().withMessage('Invalid request ID'), validateRequest, requestController.decline);
 router.patch('/:id/cancel', param('id').isMongoId().withMessage('Invalid request ID'), validateRequest, requestController.cancel);

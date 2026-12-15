@@ -16,6 +16,7 @@ Deadline: submit by 12:00.
 - Implemented Stage 3 (request flow): `requestService`, `requestController`, `requestRoutes` (`/api/requests`, `auth` + `requireMembership`), single transition map with conditional `findOneAndUpdate`, UTC date/overlap checks, Item Detail request form, Incoming Requests, My Requests, status badges, and toast notifications.
 - Documented deferred return saga / reconciler simplification in `docs/decisions.md`.
 - Updated Stage 3 for date-based availability (lent items bookable for later dates, overdue `effectiveTo` overlap), physical pickup conflict message, edit blocking while lent, owner `activeLoan` visibility with overdue badge, and `bookedRanges` display + client-side overlap validation.
+- Added `nextFreeFrom` / `Available now` availability labels, secondary `Lent` badge, `GET /api/requests/counts` with 30s client polling for Navbar badges (`requestsSeenAt` in `localStorage`), and red dot on overdue badges.
 ## In progress
 - Stage 3 complete (return simplified to two conditional steps as instructed).
 ## Next

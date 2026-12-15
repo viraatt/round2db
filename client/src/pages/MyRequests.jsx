@@ -16,6 +16,19 @@ export default function MyRequests() {
   const [busyId, setBusyId] = useState('');
   const [toast, setToast] = useState(null);
 
+  // Mark outgoing request updates as seen when My Requests is opened.
+  useEffect(function markRequestsSeen() {
+    if (!activeCommunityId) {
+      return;
+    }
+    try {
+      window.localStorage.setItem('requestsSeenAt', new Date().toISOString());
+      window.dispatchEvent(new Event('requests:seen'));
+    } catch {
+      // Ignore storage failures in restricted browser contexts.
+    }
+  }, [activeCommunityId]);
+
   // Load outgoing requests whenever the active community or page changes.
   useEffect(function loadOutgoing() {
     if (!activeCommunityId) {

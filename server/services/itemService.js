@@ -17,6 +17,29 @@ function getTodayUtc() {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
+// Compute the next available YYYY-MM-DD date from active bookings, or null if free now.
+function computeNextFreeFrom(bookings, todayUtc) {
+  if (!bookings || bookings.length === 0) {
+    return null;
+  }
+
+  let latestEnd = null;
+  for (const booking of bookings) {
+    const effectiveTo = booking.status === 'picked_up' && booking.toDate < todayUtc
+      ? todayUtc
+      : booking.toDate;
+    if (!latestEnd || effectiveTo > latestEnd) {
+      latestEnd = effectiveTo;
+    }
+  }
+
+  if (!latestEnd) {
+    return null;
+  }
+
+  return new Date(latestEnd.getTime() + MS_PER_DAY).toISOString().slice(0, 10);
+}
+
 // Build an activeLoan summary from a picked_up request document.
 function formatActiveLoan(reqDoc) {
   if (!reqDoc) {
@@ -118,8 +141,29 @@ async function listItems(communityId, query) {
     Item.countDocuments(filter)
   ]);
 
+  const itemIds = items.map(function getId(item) { return item._id; });
+  const bookings = itemIds.length > 0
+    ? await Request.find({ item: { $in: itemIds }, status: { $in: BOOKED_STATUSES } })
+        .select('item toDate status')
+    : [];
+
+  const bookingsByItem = new Map();
+  for (const booking of bookings) {
+    const key = String(booking.item);
+    if (!bookingsByItem.has(key)) {
+      bookingsByItem.set(key, []);
+    }
+    bookingsByItem.get(key).push(booking);
+  }
+
+  const todayUtc = getTodayUtc();
   return {
-    items: items.map(presentItem),
+    items: items.map(function presentWithAvailability(item) {
+      return {
+        ...presentItem(item),
+        nextFreeFrom: computeNextFreeFrom(bookingsByItem.get(String(item._id)), todayUtc)
+      };
+    }),
     page,
     limit,
     total,
@@ -189,7 +233,8 @@ async function getItemById(communityId, itemId, user) {
 
   const result = {
     ...presentItem(item),
-    bookedRanges
+    bookedRanges,
+    nextFreeFrom: computeNextFreeFrom(bookings, todayUtc)
   };
 
   const ownerId = item.owner && item.owner._id ? item.owner._id : item.owner;

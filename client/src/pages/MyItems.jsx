@@ -147,6 +147,7 @@ export default function MyItems() {
                         </span>
                         {item.activeLoan.isOverdue && (
                           <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-semibold text-red-700">
+                            <span className="mr-1.5 h-2 w-2 rounded-full bg-red-600" />
                             Overdue by {item.activeLoan.daysOverdue} day{item.activeLoan.daysOverdue === 1 ? '' : 's'}
                           </span>
                         )}

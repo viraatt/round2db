@@ -19,6 +19,12 @@ const outgoing = asyncHandler(async function listOutgoing(req, res) {
   res.status(200).json(result);
 });
 
+// Return derived pending and overdue request counts for the active community.
+const counts = asyncHandler(async function getCounts(req, res) {
+  const result = await requestService.getCounts(req.user, req.communityId);
+  res.status(200).json(result);
+});
+
 // Approve a pending borrow request.
 const approve = asyncHandler(async function approveRequest(req, res) {
   const request = await requestService.approveRequest(req.user, req.communityId, req.params.id);
@@ -49,4 +55,4 @@ const returnItem = asyncHandler(async function returnRequest(req, res) {
   res.status(200).json({ request });
 });
 
-module.exports = { create, incoming, outgoing, approve, decline, cancel, pickup, returnItem };
+module.exports = { create, incoming, outgoing, counts, approve, decline, cancel, pickup, returnItem };

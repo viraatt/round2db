@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { errorMessage } from '../api';
 import { useAuth } from '../AuthContext';
+import useRequestCounts from '../hooks/useRequestCounts';
 
 // Render navigation and controls for the active community and session.
 export default function Navbar() {
-  const { user, changeActiveCommunity, logout } = useAuth();
+  const { user, activeCommunityId, changeActiveCommunity, logout } = useAuth();
+  const { incomingCount, myRequestsCount } = useRequestCounts(user, activeCommunityId);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
@@ -52,11 +54,21 @@ export default function Navbar() {
               <Link className="text-sm font-medium hover:text-campus-700" to="/items/new">
                 Add Item
               </Link>
-              <Link className="text-sm font-medium hover:text-campus-700" to="/requests/incoming">
-                Incoming
+              <Link className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-campus-700" to="/requests/incoming">
+                <span>Incoming</span>
+                {incomingCount > 0 && (
+                  <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                    {incomingCount}
+                  </span>
+                )}
               </Link>
-              <Link className="text-sm font-medium hover:text-campus-700" to="/requests/outgoing">
-                My Requests
+              <Link className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-campus-700" to="/requests/outgoing">
+                <span>My Requests</span>
+                {myRequestsCount > 0 && (
+                  <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                    {myRequestsCount}
+                  </span>
+                )}
               </Link>
               <Link className="text-sm font-medium hover:text-campus-700" to="/onboarding">
                 Communities

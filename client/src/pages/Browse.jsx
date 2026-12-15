@@ -112,8 +112,17 @@ export default function Browse() {
           )}
           <div className="flex items-start justify-between gap-2">
             <h2 className="text-base font-semibold text-slate-900">{item.title}</h2>
-            <StatusBadge status={item.status} />
+            {item.status === 'lent' ? (
+              <span className="shrink-0 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700">
+                Lent
+              </span>
+            ) : (
+              <StatusBadge status={item.status} />
+            )}
           </div>
+          <p className={`mt-1 text-xs font-medium ${item.nextFreeFrom ? 'text-amber-700' : 'text-emerald-700'}`}>
+            {item.nextFreeFrom ? `Next free from ${item.nextFreeFrom}` : 'Available now'}
+          </p>
           {item.description && (
             <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">{item.description}</p>
           )}

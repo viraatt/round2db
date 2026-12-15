@@ -360,10 +360,31 @@ async function returnRequest(user, communityId, requestId) {
   return populateRequest(updated);
 }
 
+// Return derived incomingPending and overdueLoans counts for the active community.
+async function getCounts(user, communityId) {
+  const todayUtc = getTodayUtc();
+  const [incomingPending, overdueLoans] = await Promise.all([
+    Request.countDocuments({
+      community: communityId,
+      owner: user._id,
+      status: 'pending'
+    }),
+    Request.countDocuments({
+      community: communityId,
+      status: 'picked_up',
+      toDate: { $lt: todayUtc },
+      $or: [{ owner: user._id }, { borrower: user._id }]
+    })
+  ]);
+
+  return { incomingPending, overdueLoans };
+}
+
 module.exports = {
   createRequest,
   listIncoming,
   listOutgoing,
+  getCounts,
   approveRequest,
   declineRequest,
   cancelRequest,

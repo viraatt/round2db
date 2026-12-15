@@ -42,7 +42,11 @@ export default function ItemDetail() {
       try {
         const response = await api.get(`/items/${id}`);
         if (active) {
-          setItem(response.data.item);
+          const loaded = response.data.item;
+          setItem(loaded);
+          const defaultDate = loaded.nextFreeFrom || todayUtcString();
+          setFromDate(defaultDate);
+          setToDate(defaultDate);
         }
       } catch (requestError) {
         if (active) {
@@ -162,6 +166,7 @@ export default function ItemDetail() {
   const currentUserId = user?.id || user?._id || '';
   const isOwner = item && String(item.owner?.id) === String(currentUserId);
   const isLent = item && item.status === 'lent';
+  const minRequestDate = (item && item.nextFreeFrom) || todayUtcString();
   const overlapConflict = item ? findOverlappingRange(fromDate, toDate, item.bookedRanges) : null;
 
   return (
@@ -188,8 +193,17 @@ export default function ItemDetail() {
                 <p className="mt-1 text-sm capitalize text-slate-500">
                   {item.category} · {item.condition} condition · Shared by {item.owner?.name || 'Member'}
                 </p>
+                <p className={`mt-1.5 text-sm font-medium ${item.nextFreeFrom ? 'text-amber-700' : 'text-emerald-700'}`}>
+                  {item.nextFreeFrom ? `Next free from ${item.nextFreeFrom}` : 'Available now'}
+                </p>
               </div>
-              <StatusBadge status={item.status} />
+              {isLent ? (
+                <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                  Lent
+                </span>
+              ) : (
+                <StatusBadge status={item.status} />
+              )}
             </div>
 
             <div className="mt-5 border-t border-slate-100 pt-5">
@@ -208,6 +222,7 @@ export default function ItemDetail() {
                     </span>
                     {item.activeLoan.isOverdue && (
                       <span className="inline-flex items-center rounded-full border border-red-200 bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+                        <span className="mr-1.5 h-2 w-2 rounded-full bg-red-600" />
                         Overdue by {item.activeLoan.daysOverdue} day{item.activeLoan.daysOverdue === 1 ? '' : 's'}
                       </span>
                     )}
@@ -257,9 +272,9 @@ export default function ItemDetail() {
                       <label className="block text-sm font-medium text-slate-700" htmlFor="req-from">From date</label>
                       <input
                         className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
-                        disabled={submitting}
+                        disabled={submitting || Boolean(overlapConflict)}
                         id="req-from"
-                        min={todayUtcString()}
+                        min={minRequestDate}
                         onChange={function onFromChange(e) { setFromDate(e.target.value); }}
                         required
                         type="date"
@@ -270,9 +285,9 @@ export default function ItemDetail() {
                       <label className="block text-sm font-medium text-slate-700" htmlFor="req-to">To date</label>
                       <input
                         className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
-                        disabled={submitting}
+                        disabled={submitting || Boolean(overlapConflict)}
                         id="req-to"
-                        min={fromDate || todayUtcString()}
+                        min={fromDate > minRequestDate ? fromDate : minRequestDate}
                         onChange={function onToChange(e) { setToDate(e.target.value); }}
                         required
                         type="date"
@@ -289,7 +304,7 @@ export default function ItemDetail() {
                     <label className="block text-sm font-medium text-slate-700" htmlFor="req-message">Message (optional)</label>
                     <textarea
                       className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
-                      disabled={submitting}
+                      disabled={submitting || Boolean(overlapConflict)}
                       id="req-message"
                       onChange={function onMessageChange(e) { setMessage(e.target.value); }}
                       placeholder="When and where can you pick it up?"
@@ -299,7 +314,7 @@ export default function ItemDetail() {
                   </div>
                   <button
                     className="rounded-lg bg-campus-600 px-4 py-2 text-sm font-semibold text-white hover:bg-campus-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={submitting}
+                    disabled={submitting || Boolean(overlapConflict)}
                     type="submit"
                   >
                     {submitting ? 'Sending...' : 'Send request'}
