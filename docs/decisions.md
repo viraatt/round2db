@@ -1,0 +1,21 @@
+# decisions.md
+- Monorepo (client, server, docs): one folder to zip and submit.
+- Layered backend: routes -> middleware -> controllers -> services -> models. Business rules live in services (single responsibility).
+- Auth: stateless JWT in an httpOnly cookie, sameSite strict, bcryptjs hashing. Stateless so it scales across instances.
+- Registration creates the account but does not start a session; successful login issues the one-day JWT cookie.
+- Multi-tenancy: Community is its own entity. Every item and request is scoped to a community. All item and request routes require `x-community-id` and verify membership; auth and communities routes work without that header.
+- Signup collects name, email, password and city. Store display city and normalized `cityKey` (trim, collapse consecutive spaces, lowercase) on User and Community; match cities by `cityKey`. Index Community by `{ cityKey: 1, visibility: 1 }`.
+- Discovery: `GET /api/communities/discover` returns public communities only, filtered by city and optional search and paginated. Private communities never appear in discovery and can only be joined by invite code. `GET /api/communities/cities` supplies distinct cities for the signup datalist.
+- Community popularity is computed, not stored: count Requests created in the last 30 days in that community whose current status is approved, picked_up, or returned. Sort by popularity descending, then name ascending.
+- Request status is a state machine with one transition map in the service. Only borrowers cancel pending or approved requests; owners approve or decline pending requests and handle pickup/return. Owners cannot revoke approved requests.
+- Date-only request values use `YYYY-MM-DD`, are stored at UTC midnight, and are compared in UTC. Both range ends are inclusive; maximum length is 30 days inclusive. Overlap is `newFrom <= existing.toDate AND newTo >= existing.fromDate`.
+- Transactions are not used because the local standalone MongoDB deployment does not support them. Transitions use conditional `findOneAndUpdate` operations; approval rechecks overlap and reverts to pending on conflict, pickup reverts the item if the request update fails, and return uses a durable saga.
+- Return saga: Request moves `picked_up` -> internal `returning`; Item moves `lent` -> internal `returning` with a `returningRequest` reference; Request moves to `returned`; Item moves to `available` and clears the reference. Items in `returning` are unavailable. A startup reconciler resumes incomplete return sagas from their persisted state; failures are explicit and retryable, and mismatched state/reference pairs require repair rather than being silently overwritten.
+- Indexes on searched fields, pagination on every list.
+- No payments or pricing, by design: lending only.
+- Stage 1 scope: implement auth, community discovery/join/create/switch, onboarding, and the protected Home placeholder. Item and Request are schemas only; do not add their routes/services or the return reconciler yet.
+- Direct dependencies are restricted to the approved package list. React DOM is included for browser rendering, Vite serves/builds the client, and Tailwind CSS uses its CLI without additional plugins.
+- Mongoose and React Router were upgraded within the approved package names to patched major versions after production dependency audits reported vulnerabilities; no extra direct packages were added.
+- The server connects to MongoDB before listening and does not depend on the not-yet-built return reconciler.
+- Scale story: community as shard key, Redis cache for browse, queue for notifications, Nginx plus multiple Node instances.
+- Timeline: onboarding/communities at 10:50, items at 11:10, requests at 11:30, feature freeze at 11:40, packaging from 11:40 to 11:55, upload at 11:55.
